@@ -12,7 +12,6 @@ package panel
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -826,7 +825,7 @@ func (p *Panel) accountCheckin(w http.ResponseWriter, r *http.Request) {
 			// 企业切换会话的行为事件会被上游静默丢弃，做真实对话也是零收益。
 			checkinMsg = "企业账号无签到体系（已跳过签到，仅刷新额度）"
 		} else if st, ok := p.cfg.Pool.Status(uid); ok && st.CheckinDone {
-			checkinMsg = "今日国际版签到已完成"
+			checkinMsg = "今日已签到，积分预计次日到账"
 			checkinDone = true
 		} else if !p.tryLockAccount(uid) {
 			writeErr(w, http.StatusConflict, "该账号有操作正在执行中，请稍后重试")
@@ -838,10 +837,9 @@ func (p *Panel) accountCheckin(w http.ResponseWriter, r *http.Request) {
 			} else {
 				p.cfg.Pool.NoteCheckinDone(uid)
 				checkinDone = true
-				checkinMsg = fmt.Sprintf(
-					"国际版签到完成（%s 新会话真实对话），积分次日到账",
-					p.cfg.Upstream.GlobalCheckinModelName(),
-				)
+				checkinMsg = "签到成功，积分预计次日到账"
+				log.Printf("panel: global checkin uid=%s model=%s（新会话真实对话）",
+					uid, p.cfg.Upstream.GlobalCheckinModelName())
 			}
 		}
 	} else if a.IsEnterprise() {

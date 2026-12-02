@@ -343,6 +343,9 @@ func Default() *Config {
 	c.Pool.IdleWeightPerHour = 0.5
 	c.Pool.IdleWeightMax = 5.0
 	c.Pool.PreferExpiring = true
+	// 积分保底默认 10：余额低于 10 时不再接收费模型（免费模型照常用），
+	// 显式 0 仍可关闭；负值在 normalize 中钳 0。
+	c.Pool.CreditFloor = 10
 	// 低积分冻结缺省 true（缺省 true 靠显式赋值：键缺席保留此值，只有显式 false 才关）。
 	c.Pool.FreezeOnLowCredit = true
 	c.Pool.ExpiringSoon = "168h" // 快过期窗口默认 7 天：官方活动奖励积分多在两周内过期
@@ -599,7 +602,7 @@ func (c *Config) normalize() error {
 	if c.CostExploreIntervalDur < 0 {
 		c.CostExploreIntervalDur = 0
 	}
-	// 积分保底：负值钳 0（= 关闭）。0 是合法默认（关闭），无需空值回落。
+	// 积分保底：负值钳 0（= 关闭）；默认 10，显式 0 才关闭。
 	if c.Pool.CreditFloor < 0 {
 		c.Pool.CreditFloor = 0
 	}

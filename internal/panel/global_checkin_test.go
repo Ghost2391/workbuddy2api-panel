@@ -64,7 +64,7 @@ func TestAccountCheckinGlobalUsesRealChatAndIsIdempotent(t *testing.T) {
 	if !strings.Contains(body, `"checkin_done":true`) {
 		t.Fatalf("body=%s", body)
 	}
-	if !strings.Contains(body, "国际版签到完成") {
+	if !strings.Contains(body, "签到成功，积分预计次日到账") {
 		t.Fatalf("body=%s", body)
 	}
 	if chatHits.Load() != 1 || reportHits.Load() != 1 {
@@ -84,6 +84,9 @@ func TestAccountCheckinGlobalUsesRealChatAndIsIdempotent(t *testing.T) {
 		t.Fatalf("第二次签到又发了对话（chat=%d）", chatHits.Load())
 	}
 	if !strings.Contains(rec2.Body.String(), `"checkin_done":true`) {
+		t.Fatalf("second body=%s", rec2.Body.String())
+	}
+	if !strings.Contains(rec2.Body.String(), "今日已签到，积分预计次日到账") {
 		t.Fatalf("second body=%s", rec2.Body.String())
 	}
 }
